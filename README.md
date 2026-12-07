@@ -3,13 +3,13 @@
 <h2 align="center">LedgerFlow</h2>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/language-JavaScript-yellow?logo=javascript&logoColor=black" alt="JavaScript" />
+  <img src="https://img.shields.io/badge/language-JavaScript-F7DF1E?logo=javascript&logoColor=F7DF1E" alt="JavaScript" />
   <img src="https://img.shields.io/badge/node-%3E%3D18-brightgreen?logo=node.js&logoColor=white" alt="Node.js" />
   <img src="https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white" alt="Express" />
   <img src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL" />
   <img src="https://img.shields.io/badge/Supabase-3ECF8E?logo=supabase&logoColor=white" alt="Supabase" />
   <img src="https://img.shields.io/badge/GSAP-3-88CE02?logo=greensock&logoColor=white" alt="GSAP 3" />
-  <img src="https://img.shields.io/badge/JWT-Auth-000000?logo=jsonwebtokens&logoColor=white" alt="JWT" />
+  <img src="https://img.shields.io/badge/JWT-Auth-D63AFF?logo=jsonwebtokens&logoColor=white" alt="JWT" />
 </p>
 
 
