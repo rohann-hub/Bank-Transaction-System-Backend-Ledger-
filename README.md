@@ -7,15 +7,14 @@
 ![NPM Version](https://img.shields.io/badge/npm-available-blue?logo=npm)
 ![Status](https://img.shields.io/badge/status-prototype-orange)
 
-Professional, minimal ledger backend that supports user management, accounts, immutable ledger entries, and transactional transfers built with Node.js, Express and MongoDB.
 
-**Overview**
+
+<h2 align="center">Overview</h2>
 
 This service provides a ledger-style backend to create accounts, calculate balances from immutable ledger entries, and process monetary transactions using atomic operations and idempotency keys. It is intended as a foundation for financial-style applications, demos, or learning projects.
 
 
-
-## UI Preview
+<h2 align="center">UI Preview</h2>
 
 <p align="center">
   <img src="assets/ui_1.jpeg" alt="Backend Ledger UI Preview 1" width="100%" />
