@@ -2,10 +2,12 @@
 
 <h2 align="center">LedgerFlow</h2>
 
-![Language: JavaScript](https://img.shields.io/badge/language-JavaScript-yellow?logo=javascript)
-![Runtime: Node.js](https://img.shields.io/badge/node-%3E%3D18-brightgreen?logo=node.js)
-![NPM Version](https://img.shields.io/badge/npm-available-blue?logo=npm)
-![Status](https://img.shields.io/badge/status-prototype-orange)
+<p align="center">
+  <img src="https://img.shields.io/badge/language-JavaScript-yellow?logo=javascript" alt="JavaScript" />
+  <img src="https://img.shields.io/badge/node-%3E%3D18-brightgreen?logo=node.js" alt="Node.js" />
+  <img src="https://img.shields.io/badge/npm-available-blue?logo=npm" alt="NPM" />
+  <img src="https://img.shields.io/badge/status-prototype-orange" alt="Status" />
+</p>
 
 
 
