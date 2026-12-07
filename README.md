@@ -31,6 +31,14 @@ This service provides a ledger-style backend to create accounts, calculate balan
 - Email notifications via Gmail OAuth2 for registration and transaction events.
 - Protective middleware for system-only endpoints.
 
+**UI Preview**
+
+<p align="center">
+  <img src="assets/ui_1.jpeg" alt="Backend Ledger UI Preview 1" width="32%" />
+  <img src="assets/ui_2.jpeg" alt="Backend Ledger UI Preview 2" width="32%" />
+  <img src="assets/ui_3.jpeg" alt="Backend Ledger UI Preview 3" width="32%" />
+</p>
+
 **Quick Start**
 
 Prerequisites:
