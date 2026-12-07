@@ -1,6 +1,6 @@
 
 
-# Backend Ledger
+<h2 align="center">Backend Ledger</h2>
 
 ![Language: JavaScript](https://img.shields.io/badge/language-JavaScript-yellow?logo=javascript)
 ![Runtime: Node.js](https://img.shields.io/badge/node-%3E%3D18-brightgreen?logo=node.js)
