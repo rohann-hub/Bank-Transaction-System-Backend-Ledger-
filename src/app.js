@@ -22,6 +22,12 @@ const transactionRoutes = require("./routes/transaction.routes")
  * - User Routers
  */
 
+// dummi api
+app.get("/", (req, res) => {
+    res.send("Ledger Service is Up and Running")
+
+})
+
 app.use("/api/auth", authRouter)
 app.use("/api/accounts", accountRouter)
 app.use("/api/transaction", transactionRoutes)
