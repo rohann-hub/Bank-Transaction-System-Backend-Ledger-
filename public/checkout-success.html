@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Complete — Receipt Printer</title>
+
+  <!-- Tailwind CSS (Play CDN for self-contained single-file usage) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Receipt & UI fonts with full U+20B9 (₹) glyph support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --font-ui: "Inter", system-ui, -apple-system, sans-serif;
+      --font-receipt: "IBM Plex Mono", "Noto Sans", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    body {
+      font-family: var(--font-ui);
+    }
+
+    .font-receipt {
+      font-family: var(--font-receipt);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Skeuomorphic printer mouth bezel & inner recess */
+    .printer-slot {
+      position: relative;
+      height: 18px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #020617 0%, #0f172a 65%, #1e293b 100%);
+      box-shadow:
+        inset 0 5px 10px rgba(0, 0, 0, 0.95),
+        0 1px 0 rgba(255, 255, 255, 0.08);
+      border: 1px solid #1e293b;
+    }
+
+    /* Receipt chute: overflow hidden acts as the physical mouth of the printer */
+    .receipt-chute {
+      overflow: hidden;
+      margin-top: -8px;
+      padding: 0 12px 24px;
+    }
+
+    /* Thermal paper sheet */
+    .receipt-paper {
+      position: relative;
+      background: #fcfcfa;
+      color: #111827;
+      box-shadow:
+        0 18px 34px -10px rgba(0, 0, 0, 0.75),
+        0 4px 12px rgba(0, 0, 0, 0.35);
+      transform-origin: top center;
+      will-change: transform, opacity;
+    }
+
+    /* Jagged torn thermal paper top edge */
+    .receipt-tear-top {
+      height: 10px;
+      width: 100%;
+      background-color: #fcfcfa;
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpolygon points='0,10 4,0 8,10 12,0 16,10' fill='%23000'/%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpolygon points='0,10 4,0 8,10 12,0 16,10' fill='%23000'/%3E%3C/svg%3E");
+      -webkit-mask-repeat: repeat-x;
+      mask-repeat: repeat-x;
+    }
+
+    /* Jagged bottom edge */
+    .receipt-tear-bottom {
+      height: 10px;
+      width: 100%;
+      background-color: #fcfcfa;
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpolygon points='0,0 4,10 8,0 12,10 16,0' fill='%23000'/%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpolygon points='0,0 4,10 8,0 12,10 16,0' fill='%23000'/%3E%3C/svg%3E");
+      -webkit-mask-repeat: repeat-x;
+      mask-repeat: repeat-x;
+    }
+
+    /*
+      Mechanical thermal-printer feed animation:
+      Stepped stops simulate the roller motor advancing line-by-line.
+    */
+    @keyframes thermalPrintFeed {
+      0% {
+        transform: translateY(-102%);
+        opacity: 0.9;
+      }
+      14% {
+        transform: translateY(-86%);
+      }
+      22% {
+        transform: translateY(-84%);
+      }
+      36% {
+        transform: translateY(-64%);
+      }
+      44% {
+        transform: translateY(-62%);
+      }
+      60% {
+        transform: translateY(-38%);
+      }
+      68% {
+        transform: translateY(-36%);
+      }
+      84% {
+        transform: translateY(-10%);
+      }
+      92% {
+        transform: translateY(-8%);
+      }
+      100% {
+        transform: translateY(0%);
+        opacity: 1;
+      }
+    }
+
+    .animate-print {
+      animation: thermalPrintFeed 2.1s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-print {
+        animation: none;
+        transform: translateY(0%);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center p-4 sm:p-6">
+  <!-- Dark-Mode Checkout Success Card -->
+  <main class="w-full max-w-md">
+    <section
+      aria-label="Order confirmation and receipt"
+      class="rounded-3xl bg-zinc-900 border border-zinc-800 shadow-2xl p-6 sm:p-7"
+    >
+      <!-- Status Header -->
+      <header class="flex flex-col items-center text-center mb-6">
+        <div
+          class="w-14 h-14 rounded-full bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center mb-3"
+          aria-hidden="true"
+        >
+          <svg
+            class="w-7 h-7 text-emerald-400"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M20 6L9 17l-5-5" />
+          </svg>
+        </div>
+
+        <h1 class="text-2xl font-bold tracking-tight text-white">Order complete</h1>
+        <p class="text-sm text-zinc-400 mt-1">
+          Your payment has been confirmed. Printing your GST receipt...
+        </p>
+      </header>
+
+      <!-- Skeuomorphic Receipt Printer -->
+      <div class="relative">
+        <!-- Printer Mouth / Slit -->
+        <div class="printer-slot mx-1" aria-hidden="true"></div>
+
+        <!-- Overflow-hidden Chute -->
+        <div class="receipt-chute">
+          <article id="receipt-paper" class="receipt-paper animate-print font-receipt">
+            <!-- Torn top edge -->
+            <div class="receipt-tear-top" aria-hidden="true"></div>
+
+            <div class="px-5 pt-3 pb-5 text-xs sm:text-[13px] leading-relaxed">
+              <!-- Dashed thermal tear line -->
+              <div class="border-t border-dashed border-zinc-300 mb-4"></div>
+
+              <!-- Business Logo & GSTIN -->
+              <div class="flex flex-col items-center text-center mb-4">
+                <div class="flex items-center gap-2 mb-1">
+                  <svg
+                    class="w-6 h-6 text-zinc-900"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <rect x="2" y="4" width="20" height="16" rx="3" stroke="currentColor" stroke-width="2" />
+                    <path d="M7 9h10M7 13h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  </svg>
+                  <span id="biz-name" class="text-base font-bold tracking-wider uppercase text-zinc-900"></span>
+                </div>
+                <p id="biz-gstin" class="text-[11px] text-zinc-600 tracking-wide"></p>
+              </div>
+
+              <!-- Meta: Date & Order ID -->
+              <div class="border-y border-dashed border-zinc-300 py-2.5 mb-3 space-y-1 text-[11px] text-zinc-700">
+                <div class="flex justify-between gap-2">
+                  <span class="text-zinc-500">DATE (IST)</span>
+                  <span id="receipt-date" class="font-medium text-right"></span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-zinc-500">ORDER ID</span>
+                  <span id="receipt-order-id" class="font-semibold text-zinc-900 text-right"></span>
+                </div>
+              </div>
+
+              <!-- Itemized Lines -->
+              <div id="receipt-items" class="space-y-1.5 pb-3 border-b border-dashed border-zinc-300"></div>
+
+              <!-- Subtotal, CGST, SGST -->
+              <div class="py-3 space-y-1.5 border-b border-dashed border-zinc-300 text-zinc-700">
+                <div class="flex justify-between gap-2">
+                  <span>Subtotal</span>
+                  <span id="receipt-subtotal"></span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span>CGST @ 9%</span>
+                  <span id="receipt-cgst"></span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span>SGST @ 9%</span>
+                  <span id="receipt-sgst"></span>
+                </div>
+              </div>
+
+              <!-- Total Paid -->
+              <div class="py-3.5 flex items-baseline justify-between gap-2 border-b border-dashed border-zinc-300">
+                <span class="text-sm font-bold uppercase tracking-wide text-zinc-900">Total Paid</span>
+                <span id="receipt-total" class="text-lg sm:text-xl font-bold text-zinc-950"></span>
+              </div>
+
+              <!-- SVG Barcode -->
+              <div class="pt-4 flex flex-col items-center">
+                <svg
+                  id="receipt-barcode"
+                  class="w-full max-w-[240px] h-12 text-zinc-900"
+                  role="img"
+                  aria-label="Order barcode"
+                ></svg>
+                <span id="barcode-label" class="text-[10px] tracking-[0.22em] text-zinc-500 mt-1"></span>
+              </div>
+            </div>
+
+            <!-- Torn bottom edge -->
+            <div class="receipt-tear-bottom" aria-hidden="true"></div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Footer Action -->
+      <footer class="mt-1 flex items-center justify-between gap-3">
+        <button
+          id="reprint-btn"
+          type="button"
+          class="w-full py-2.5 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-[0.99] text-sm font-medium text-zinc-100 border border-zinc-700 transition"
+        >
+          Reprint receipt
+        </button>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // Single source of truth for order data (all calculations derived from here)
+    // =========================================================================
+    const ORDER_DATA = {
+      businessName: "Kinetix Goods",
+      gstin: "00XXXXX0000X0XX",
+      orderId: "ORD-2026-849201",
+      timestamp: new Date("2026-12-07T22:06:00+05:30"),
+      cgstRate: 0.09,
+      sgstRate: 0.09,
+      items: [
+        { name: "Mechanical Keycap Set", qty: 1, amount: 12499.00 },
+        { name: "Braided USB-C Cable", qty: 2, amount: 3513.21 },
+      ],
+    };
+
+    // Currency formatter for India (INR, ₹ symbol, lakh/crore grouping)
+    const inrFormatter = new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+
+    function roundPaise(value) {
+      return Math.round(value * 100) / 100;
+    }
+
+    function calculateTotals(data) {
+      const subtotal = roundPaise(
+        data.items.reduce((sum, item) => sum + item.amount * item.qty, 0)
+      );
+      const cgst = roundPaise(subtotal * data.cgstRate);
+      const sgst = roundPaise(subtotal * data.sgstRate);
+      const totalPaid = roundPaise(subtotal + cgst + sgst);
+      return { subtotal, cgst, sgst, totalPaid };
+    }
+
+    function formatIndianDateIST(date) {
+      return date.toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+      });
+    }
+
+    // Deterministic SVG barcode generator from Order ID string
+    function renderBarcode(svgEl, code) {
+      const bars = [];
+      let x = 2;
+      const width = 220;
+      const height = 44;
+
+      // Quiet start guard
+      bars.push({ x, w: 2 }); x += 4;
+      bars.push({ x, w: 2 }); x += 5;
+
+      for (let i = 0; i < code.length; i++) {
+        const charCode = code.charCodeAt(i);
+        const pattern = [
+          (charCode % 3) + 1,
+          ((charCode >> 2) % 2) + 1,
+          ((charCode >> 4) % 3) + 1,
+          ((charCode >> 1) % 2) + 1,
+        ];
+        pattern.forEach((val, idx) => {
+          if (x + val < width - 10) {
+            if (idx % 2 === 0) {
+              bars.push({ x, w: val });
+            }
+            x += val + 1.5;
+          }
+        });
+      }
+
+      // End guard
+      bars.push({ x: width - 8, w: 2 });
+      bars.push({ x: width - 4, w: 2 });
+
+      svgEl.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      svgEl.innerHTML = bars
+        .map((b) => `<rect x="${b.x}" y="0" width="${b.w}" height="${height}" fill="currentColor" />`)
+        .join("");
+    }
+
+    function populateReceipt() {
+      const { subtotal, cgst, sgst, totalPaid } = calculateTotals(ORDER_DATA);
+
+      document.getElementById("biz-name").textContent = ORDER_DATA.businessName;
+      document.getElementById("biz-gstin").textContent = `GSTIN: ${ORDER_DATA.gstin}`;
+      document.getElementById("receipt-date").textContent = formatIndianDateIST(ORDER_DATA.timestamp);
+      document.getElementById("receipt-order-id").textContent = ORDER_DATA.orderId;
+
+      const itemsContainer = document.getElementById("receipt-items");
+      itemsContainer.innerHTML = "";
+      ORDER_DATA.items.forEach((item) => {
+        const lineTotal = roundPaise(item.amount * item.qty);
+        const row = document.createElement("div");
+        row.className = "flex justify-between gap-2 text-zinc-800";
+
+        const label = document.createElement("span");
+        label.textContent = `${item.qty}x ${item.name}`;
+
+        const price = document.createElement("span");
+        price.className = "shrink-0";
+        price.textContent = inrFormatter.format(lineTotal);
+
+        row.append(label, price);
+        itemsContainer.appendChild(row);
+      });
+
+      document.getElementById("receipt-subtotal").textContent = inrFormatter.format(subtotal);
+      document.getElementById("receipt-cgst").textContent = inrFormatter.format(cgst);
+      document.getElementById("receipt-sgst").textContent = inrFormatter.format(sgst);
+      document.getElementById("receipt-total").textContent = inrFormatter.format(totalPaid);
+
+      renderBarcode(document.getElementById("receipt-barcode"), ORDER_DATA.orderId);
+      document.getElementById("barcode-label").textContent = ORDER_DATA.orderId;
+    }
+
+    // Replay mechanical print animation on click
+    document.getElementById("reprint-btn").addEventListener("click", () => {
+      const paper = document.getElementById("receipt-paper");
+      paper.classList.remove("animate-print");
+      void paper.offsetWidth; // force reflow to restart CSS keyframe animation
+      paper.classList.add("animate-print");
+    });
+
+    populateReceipt();
+  </script>
+</body>
+</html>
+

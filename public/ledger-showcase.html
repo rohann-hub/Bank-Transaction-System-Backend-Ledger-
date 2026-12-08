@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bank-Transaction-System-Backend-Ledger — Verified Commit</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Plus Jakarta Sans + JetBrains Mono (with full ₹ U+20B9 glyph coverage) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg-obsidian: #090C0B;
+      --emerald-glow: #064E3B;
+      --forest-glow: #0D1F18;
+      --mint: #10B981;
+      --electric: #00E676;
+      --lime: #A3E635;
+      --hairline: rgba(255, 255, 255, 0.08);
+      --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-obsidian);
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    .font-mono-tabular {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Ambient obsidian + emerald radial glows & subtle architectural grid */
+    .ambient-stage {
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(ellipse 65% 45% at 50% 0%, rgba(6, 78, 59, 0.42) 0%, rgba(13, 31, 24, 0.22) 45%, transparent 75%),
+        radial-gradient(circle at 82% 78%, rgba(0, 230, 118, 0.10) 0%, transparent 40%),
+        radial-gradient(circle at 18% 65%, rgba(163, 230, 53, 0.07) 0%, transparent 38%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    }
+
+    /* 3D Perspective Stage */
+    .scene-3d {
+      perspective: 1400px;
+    }
+
+    .glass-card-3d {
+      background: linear-gradient(160deg, rgba(18, 25, 22, 0.88) 0%, rgba(9, 12, 11, 0.94) 100%);
+      border: 1px solid var(--hairline);
+      box-shadow:
+        0 30px 70px -15px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(16, 185, 129, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px);
+      transform-style: preserve-3d;
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Floating 3D background neo-bank cards */
+    .float-card-3d {
+      background: linear-gradient(145deg, rgba(20, 28, 24, 0.9), rgba(9, 12, 11, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.75);
+      transform-style: preserve-3d;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: rotateX(14deg) rotateY(-18deg) rotateZ(-6deg) translateY(0px); }
+      50% { transform: rotateX(18deg) rotateY(-14deg) rotateZ(-4deg) translateY(-10px); }
+    }
+
+    @keyframes orbitSpin {
+      from { transform: rotateZ(0deg); }
+      to { transform: rotateZ(360deg); }
+    }
+
+    .animate-float-3d {
+      animation: floatSlow 7s ease-in-out infinite;
+    }
+
+    .animate-orbit {
+      animation: orbitSpin 28s linear infinite;
+    }
+
+    /* Phase 1 (0.0s - 0.6s): Ledger Commit Pulse */
+    @keyframes commitPulse {
+      0% {
+        opacity: 0;
+        transform: scale(0.92);
+        box-shadow: 0 0 0 0 rgba(0, 230, 118, 0.55);
+      }
+      55% {
+        opacity: 1;
+        transform: scale(1.03);
+        box-shadow: 0 0 28px 6px rgba(0, 230, 118, 0.28);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 18px 2px rgba(16, 185, 129, 0.18);
+      }
+    }
+
+    @keyframes vectorFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    .animate-commit {
+      animation: commitPulse 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .ledger-vector-line {
+      height: 2px;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.15), #00E676, #A3E635, rgba(16, 185, 129, 0.15));
+      background-size: 200% 100%;
+      animation: vectorFlow 1.8s linear infinite;
+    }
+
+    /* Phase 2 (0.6s - 2.8s): Recessed Metallic Printer Slot & Thermal Feed */
+    .printer-bezel {
+      background: linear-gradient(180deg, #050706 0%, #111614 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 10px 12px 0;
+      box-shadow:
+        inset 0 2px 6px rgba(0, 0, 0, 0.9),
+        0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .printer-mouth {
+      height: 14px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #000000 0%, #090C0B 75%, #161E1B 100%);
+      box-shadow:
+        inset 0 5px 10px rgba(0, 0, 0, 1),
+        0 1px 0 rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .receipt-chute {
+      overflow: hidden;
+      margin-top: -6px;
+      padding: 0 10px 24px;
+    }
+
+    .receipt-sheet {
+      background: #F8FAFC;
+      color: #090C0B;
+      box-shadow:
+        0 24px 48px -12px rgba(0, 0, 0, 0.85),
+        0 6px 16px rgba(0, 0, 0, 0.45);
+      transform: translateY(-104%);
+      will-change: transform, opacity;
+    }
+
+    .receipt-sawtooth-top,
+    .receipt-sawtooth-bottom {
+      height: 9px;
+      width: 100%;
+      background-color: #F8FAFC;
+      -webkit-mask-repeat: repeat-x;
+      mask-repeat: repeat-x;
+    }
+
+    .receipt-sawtooth-top {
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpolygon points='0,9 3.5,0 7,9 10.5,0 14,9' fill='%23000'/%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpolygon points='0,9 3.5,0 7,9 10.5,0 14,9' fill='%23000'/%3E%3C/svg%3E");
+    }
+
+    .receipt-sawtooth-bottom {
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpolygon points='0,0 3.5,9 7,0 10.5,9 14,0' fill='%23000'/%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpolygon points='0,0 3.5,9 7,0 10.5,9 14,0' fill='%23000'/%3E%3C/svg%3E");
+    }
+
+    /* Stepped mechanical thermal feed (0.6s delay -> 2.2s duration = finishes at 2.8s) */
+    @keyframes thermalRollerFeed {
+      0%   { transform: translateY(-104%); opacity: 0.95; }
+      12%  { transform: translateY(-88%); }
+      20%  { transform: translateY(-85%); }
+      34%  { transform: translateY(-66%); }
+      42%  { transform: translateY(-63%); }
+      58%  { transform: translateY(-40%); }
+      66%  { transform: translateY(-37%); }
+      82%  { transform: translateY(-12%); }
+      90%  { transform: translateY(-9%); }
+      100% { transform: translateY(0%); opacity: 1; }
+    }
+
+    .animate-thermal-feed {
+      animation: thermalRollerFeed 2.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.6s forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-commit,
+      .animate-thermal-feed,
+      .animate-float-3d,
+      .animate-orbit,
+      .ledger-vector-line {
+        animation: none !important;
+        transform: none !important;
+        opacity: 1 !important;
+      }
+      .receipt-sheet {
+        transform: translateY(0%);
+      }
+    }
+  </style>
+</head>
+<body class="ambient-stage min-h-screen flex flex-col justify-between p-4 sm:p-8">
+  <!-- Subtle Top Brand Bar -->
+  <header class="w-full max-w-5xl mx-auto flex items-center justify-between py-2">
+    <div class="flex items-center gap-2.5">
+      <span class="w-2.5 h-2.5 rounded-full bg-[#00E676] shadow-[0_0_12px_#00E676]"></span>
+      <span class="text-sm font-bold tracking-wider uppercase text-white">
+        Ledger<span class="text-[#A3E635]">.Core</span>
+      </span>
+    </div>
+    <div class="font-mono-tabular text-[11px] text-zinc-400 border border-white/10 rounded-full px-3 py-1 bg-white/[0.03]">
+      DOUBLE-ENTRY ENGINE · ACID VERIFIED
+    </div>
+  </header>
+
+  <!-- Central 3D Motion-Graphic Stage -->
+  <main class="scene-3d relative w-full max-w-5xl mx-auto my-6 flex items-center justify-center">
+    <!-- 3D Orbital Ring & Floating Neo-Bank Card Backdrop (Desktop) -->
+    <div class="pointer-events-none absolute inset-0 hidden lg:flex items-center justify-center" aria-hidden="true">
+      <svg class="w-[580px] h-[580px] opacity-30 animate-orbit" viewBox="0 0 400 400" fill="none">
+        <circle cx="200" cy="200" r="170" stroke="url(#orbGrad)" stroke-width="1" stroke-dasharray="6 8" />
+        <circle cx="200" cy="200" r="130" stroke="rgba(163,230,53,0.22)" stroke-width="1" />
+        <circle cx="370" cy="200" r="4" fill="#00E676" />
+        <circle cx="30" cy="200" r="3" fill="#A3E635" />
+        <defs>
+          <linearGradient id="orbGrad" x1="0" y1="0" x2="400" y2="400">
+            <stop offset="0%" stop-color="#00E676" />
+            <stop offset="100%" stop-color="#A3E635" stop-opacity="0.1" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- Floating 3D Obsidian Ledger Card -->
+      <div class="float-card-3d animate-float-3d absolute -left-4 top-20 w-56 rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-5">
+          <span class="w-7 h-5 rounded bg-gradient-to-br from-[#A3E635] to-[#10B981] opacity-90"></span>
+          <span class="font-mono-tabular text-[10px] text-[#00E676]">IMMUTABLE</span>
+        </div>
+        <div class="font-mono-tabular text-[11px] text-zinc-400">LEDGER ACCOUNT</div>
+        <div class="font-mono-tabular text-xs text-white mt-0.5">•••• 4829 · INR</div>
+      </div>
+    </div>
+
+    <!-- Central Dark-Glass Transaction Card -->
+    <div class="w-full max-w-[440px] relative z-10">
+      <section
+        id="tilt-card"
+        aria-label="Double-entry ledger commit and thermal receipt"
+        class="glass-card-3d rounded-3xl p-5 sm:p-6"
+      >
+        <!-- Phase 1: Ledger Commit Pulse (0.0s - 0.6s) -->
+        <div id="commit-badge" class="animate-commit rounded-2xl border border-emerald-500/25 bg-[#0D1F18]/70 p-4 mb-5">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-[#00E676]/15 border border-[#00E676]/50 flex items-center justify-center shadow-[0_0_18px_rgba(0,230,118,0.28)]">
+                <svg class="w-5 h-5 text-[#00E676]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 6L9 17l-5-5" />
+                </svg>
+              </div>
+              <div>
+                <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Order complete</h1>
+                <p class="text-[11px] font-mono-tabular text-[#A3E635]">Ledger Entry Verified</p>
+              </div>
+            </div>
+            <span class="font-mono-tabular text-[10px] px-2.5 py-1 rounded-full bg-[#10B981]/15 text-[#00E676] border border-[#10B981]/30">
+              COMMITTED
+            </span>
+          </div>
+
+          <!-- Double-Entry Vector Flow -->
+          <div class="mt-4 pt-3 border-t border-white/[0.08] flex items-center justify-between gap-2 text-[10px] font-mono-tabular">
+            <span class="px-2 py-0.5 rounded bg-white/[0.05] border border-white/10 text-zinc-300">DEBIT</span>
+            <div class="flex-1 ledger-vector-line rounded-full"></div>
+            <span class="px-2 py-0.5 rounded bg-[#10B981]/15 border border-[#10B981]/40 text-[#00E676] font-semibold">IMMUTABLE LEDGER</span>
+            <div class="flex-1 ledger-vector-line rounded-full"></div>
+            <span class="px-2 py-0.5 rounded bg-white/[0.05] border border-white/10 text-zinc-300">CREDIT</span>
+          </div>
+        </div>
+
+        <!-- Phase 2: Skeuomorphic Thermal Printer Feed (0.6s - 2.8s) -->
+        <div class="printer-bezel">
+          <div class="printer-mouth" aria-hidden="true"></div>
+
+          <div class="receipt-chute">
+            <article id="receipt-sheet" class="receipt-sheet animate-thermal-feed font-mono-tabular">
+              <div class="receipt-sawtooth-top" aria-hidden="true"></div>
+
+              <div class="px-5 pt-3 pb-5 text-xs leading-relaxed">
+                <div class="border-t border-dashed border-zinc-300 mb-3.5"></div>
+
+                <!-- Business Logo & GSTIN -->
+                <div class="text-center mb-3.5">
+                  <div class="inline-flex items-center gap-2 mb-1">
+                    <svg class="w-5 h-5 text-[#090C0B]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M4 7l8-4 8 4v10l-8 4-8-4V7z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                      <path d="M9 12l2 2 4-4" stroke="#10B981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <span id="biz-name" class="text-sm font-bold tracking-wider uppercase text-[#090C0B]"></span>
+                  </div>
+                  <p id="biz-gstin" class="text-[10px] text-zinc-600"></p>
+                </div>
+
+                <!-- IST Date, Order ID & Ledger Hash -->
+                <div class="border-y border-dashed border-zinc-300 py-2.5 mb-3 space-y-1 text-[11px] text-zinc-700">
+                  <div class="flex justify-between gap-2">
+                    <span class="text-zinc-500">DATE (IST)</span>
+                    <span id="receipt-date" class="font-medium text-right"></span>
+                  </div>
+                  <div class="flex justify-between gap-2">
+                    <span class="text-zinc-500">ORDER ID</span>
+                    <span id="receipt-order-id" class="font-semibold text-[#090C0B]"></span>
+                  </div>
+                  <div class="flex justify-between gap-2">
+                    <span class="text-zinc-500">LEDGER HASH</span>
+                    <span id="receipt-hash" class="text-zinc-600"></span>
+                  </div>
+                </div>
+
+                <!-- Itemized Lines -->
+                <div id="receipt-items" class="space-y-1.5 pb-3 border-b border-dashed border-zinc-300"></div>
+
+                <!-- Subtotal & Indian GST -->
+                <div class="py-3 space-y-1.5 border-b border-dashed border-zinc-300 text-zinc-700">
+                  <div class="flex justify-between gap-2">
+                    <span>Subtotal</span>
+                    <span id="receipt-subtotal"></span>
+                  </div>
+                  <div class="flex justify-between gap-2">
+                    <span>CGST @ 9%</span>
+                    <span id="receipt-cgst"></span>
+                  </div>
+                  <div class="flex justify-between gap-2">
+                    <span>SGST @ 9%</span>
+                    <span id="receipt-sgst"></span>
+                  </div>
+                </div>
+
+                <!-- Bold Total Paid -->
+                <div class="py-3 flex items-baseline justify-between gap-2 border-b border-dashed border-zinc-300">
+                  <span class="text-xs font-bold uppercase tracking-wide text-[#090C0B]">Total Paid</span>
+                  <span id="receipt-total" class="text-lg sm:text-xl font-bold text-[#090C0B]"></span>
+                </div>
+
+                <!-- Vector Barcode -->
+                <div class="pt-4 flex flex-col items-center">
+                  <svg id="receipt-barcode" class="w-full max-w-[230px] h-11 text-[#090C0B]" role="img" aria-label="Transaction barcode"></svg>
+                  <span id="barcode-caption" class="text-[10px] tracking-[0.2em] text-zinc-500 mt-1"></span>
+                </div>
+              </div>
+
+              <div class="receipt-sawtooth-bottom" aria-hidden="true"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Control -->
+      <div class="mt-4 flex justify-center">
+        <button
+          id="reprint-btn"
+          type="button"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold tracking-wide text-[#090C0B] bg-gradient-to-r from-[#00E676] to-[#A3E635] hover:brightness-110 active:scale-95 shadow-[0_0_24px_rgba(0,230,118,0.28)] transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+            <path d="M21 3v5h-5" />
+          </svg>
+          Reprint Receipt
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="w-full max-w-5xl mx-auto text-center text-[11px] font-mono-tabular text-zinc-500 py-2">
+    Bank-Transaction-System-Backend-Ledger · PostgreSQL ACID Double-Entry Showcase
+  </footer>
+
+  <script>
+    // Single source of truth for transaction & tax calculation
+    const LEDGER_TX = {
+      businessName: "Obsidian Ledger Pay",
+      gstin: "00XXXXX0000X0XX",
+      orderId: "TXN-2026-904821",
+      ledgerHash: "0x8f4c...e92b",
+      timestamp: new Date("2026-12-07T22:16:00+05:30"),
+      cgstRate: 0.09,
+      sgstRate: 0.09,
+      items: [
+        { name: "Enterprise Ledger API", qty: 1, amount: 15000.00 },
+        { name: "Settlement Node Pack", qty: 2, amount: 2262.71 },
+      ],
+    };
+
+    const inr = new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+
+    const round2 = (n) => Math.round(n * 100) / 100;
+
+    function computeTotals(tx) {
+      const subtotal = round2(tx.items.reduce((s, item) => s + item.amount * item.qty, 0));
+      const cgst = round2(subtotal * tx.cgstRate);
+      const sgst = round2(subtotal * tx.sgstRate);
+      const totalPaid = round2(subtotal + cgst + sgst);
+      return { subtotal, cgst, sgst, totalPaid };
+    }
+
+    function formatIST(date) {
+      return date.toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+      });
+    }
+
+    function renderBarcode(svg, code) {
+      const bars = [];
+      let x = 2;
+      const w = 220;
+      const h = 42;
+      bars.push({ x, w: 2 }); x += 4;
+      bars.push({ x, w: 2 }); x += 5;
+
+      for (let i = 0; i < code.length; i++) {
+        const c = code.charCodeAt(i);
+        const seq = [(c % 3) + 1, ((c >> 2) % 2) + 1, ((c >> 4) % 3) + 1, ((c >> 1) % 2) + 1];
+        seq.forEach((v, idx) => {
+          if (x + v < w - 10) {
+            if (idx % 2 === 0) bars.push({ x, w: v });
+            x += v + 1.5;
+          }
+        });
+      }
+      bars.push({ x: w - 8, w: 2 });
+      bars.push({ x: w - 4, w: 2 });
+
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      svg.innerHTML = bars
+        .map((b) => `<rect x="${b.x}" y="0" width="${b.w}" height="${h}" fill="currentColor" />`)
+        .join("");
+    }
+
+    function hydrate() {
+      const { subtotal, cgst, sgst, totalPaid } = computeTotals(LEDGER_TX);
+      document.getElementById("biz-name").textContent = LEDGER_TX.businessName;
+      document.getElementById("biz-gstin").textContent = `GSTIN: ${LEDGER_TX.gstin}`;
+      document.getElementById("receipt-date").textContent = formatIST(LEDGER_TX.timestamp);
+      document.getElementById("receipt-order-id").textContent = LEDGER_TX.orderId;
+      document.getElementById("receipt-hash").textContent = LEDGER_TX.ledgerHash;
+
+      const list = document.getElementById("receipt-items");
+      list.innerHTML = "";
+      LEDGER_TX.items.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "flex justify-between gap-2 text-zinc-800";
+        const name = document.createElement("span");
+        name.textContent = `${item.qty}x ${item.name}`;
+        const amt = document.createElement("span");
+        amt.className = "shrink-0";
+        amt.textContent = inr.format(round2(item.amount * item.qty));
+        row.append(name, amt);
+        list.appendChild(row);
+      });
+
+      document.getElementById("receipt-subtotal").textContent = inr.format(subtotal);
+      document.getElementById("receipt-cgst").textContent = inr.format(cgst);
+      document.getElementById("receipt-sgst").textContent = inr.format(sgst);
+      document.getElementById("receipt-total").textContent = inr.format(totalPaid);
+
+      renderBarcode(document.getElementById("receipt-barcode"), LEDGER_TX.orderId);
+      document.getElementById("barcode-caption").textContent = LEDGER_TX.orderId;
+    }
+
+    // Subtle 3D tilt on pointer move
+    const tiltCard = document.getElementById("tilt-card");
+    if (window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      tiltCard.addEventListener("pointermove", (e) => {
+        const r = tiltCard.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        tiltCard.style.transform = `rotateX(${(-py * 5).toFixed(2)}deg) rotateY(${(px * 5).toFixed(2)}deg)`;
+      });
+      tiltCard.addEventListener("pointerleave", () => {
+        tiltCard.style.transform = "rotateX(0deg) rotateY(0deg)";
+      });
+    }
+
+    // Replay Commit Pulse (0-0.6s) + Thermal Printer Feed (0.6s-2.8s)
+    document.getElementById("reprint-btn").addEventListener("click", () => {
+      const badge = document.getElementById("commit-badge");
+      const sheet = document.getElementById("receipt-sheet");
+      badge.classList.remove("animate-commit");
+      sheet.classList.remove("animate-thermal-feed");
+      void badge.offsetWidth;
+      badge.classList.add("animate-commit");
+      sheet.classList.add("animate-thermal-feed");
+    });
+
+    hydrate();
+  </script>
+</body>
+</html>
+
