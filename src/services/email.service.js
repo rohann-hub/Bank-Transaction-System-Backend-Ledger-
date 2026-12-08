@@ -122,9 +122,9 @@ async function sendTransactionEmail(
 Done and dusted ₹${amount} has officially landed in ${recipient}’s wallet. Fast, atomic, and verified down to the last paisa on our double-entry ledger.
 
 Quick Snapshot:
-- Amount: ₹${amount}
-- Transaction ID: ${txId}
-- Date & Time: ${dateTime}
+• Amount: ₹${amount}
+• Transaction ID: ${txId}
+• Date & Time: ${dateTime}
 
 Your crisp thermal receipt PDF is ready in Activity whenever you want to flex the proof.
 
@@ -165,9 +165,9 @@ async function sendCreditTransactionEmail(
 Look who’s getting paid ${sender} just dropped ₹${amount} into your Ledger. wallet. Instant settlement, zero lag, and verified down to the last paisa on our double-entry ledger.
 
 Quick Snapshot:
-- Amount Credited: + ₹${amount}
-- Transaction ID: ${txId}
-- Date & Time: ${dateTime}
+• Amount Credited: + ₹${amount}
+• Transaction ID: ${txId}
+• Date & Time: ${dateTime}
 
 Your crisp thermal receipt PDF is waiting in Activity if you need the proof.
 
