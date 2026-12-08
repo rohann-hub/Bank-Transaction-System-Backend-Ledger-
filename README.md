@@ -73,48 +73,6 @@ Notes:
 - `src/services/email.service.js` is configured for Gmail OAuth2. Replace or reconfigure the transporter if you use another provider.
 
 
-````md
-# 📂 Project Structure
-
-
-Backend-Ledger/
-│
-├── package.json
-├── server.js
-├── README.md
-├── .gitignore
-│
-├── src/
-│   ├── app.js
-│   │
-│   ├── config/
-│   │   └── db.js
-│   │
-│   ├── controllers/
-│   │   ├── account.controller.js
-│   │   ├── auth.controller.js
-│   │   └── transaction.controller.js
-│   │
-│   ├── middleware/
-│   │   └── auth.middleware.js
-│   │
-│   ├── models/
-│   │   ├── account.model.js
-│   │   ├── ledger.model.js
-│   │   ├── transaction.model.js
-│   │   └── user.model.js
-│   │
-│   ├── routes/
-│   │   ├── account.routes.js
-│   │   ├── auth.routes.js
-│   │   └── transaction.routes.js
-│   │
-│   └── services/
-│       └── email.service.js
-│
-└── node_modules/
-````
-
 
 **Contributing**
 
@@ -127,20 +85,28 @@ This project currently has no license file. Add a `LICENSE` if you intend to pub
 ---
 <div align="center">
 
-## 👨‍💻 Connect With Me
+### Connect With Me
 
-<a href="https://github.com/rohann-hub">
-  <img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" />
+<a href="https://github.com/rohann-hub" target="_blank">
+  <img src="https://img.shields.io/badge/GitHub-0B0F19?style=for-the-badge&logo=github&logoColor=00E5FF" alt="GitHub" />
+</a>
+&nbsp;
+<a href="https://www.linkedin.com/in/rupjitshil" target="_blank">
+  <img src="https://img.shields.io/badge/LinkedIn-0B0F19?style=for-the-badge&logo=linkedin&logoColor=00E5FF" alt="LinkedIn" />
 </a>
 
-<a href="https://www.linkedin.com/in/rupjitshil">
-  <img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" />
+<br />
+
+---
+
+###  LedgerFlow
+
+<sub>If you find this project useful, please consider giving it a ⭐ on GitHub!</sub>
+
+<br />
+
+<a href="https://github.com/rohann-hub/Bank-Transaction-System-Backend-Ledger-">
+  <img src="https://img.shields.io/github/stars/rohann-hub/Bank-Transaction-System-Backend-Ledger-?style=for-the-badge&logo=github&label=Star%20Repository&color=10B981&labelColor=0B0F19" alt="GitHub Stars" />
 </a>
 
 </div>
-
-<div align="center">
-
-### ⚡ Backend Ledger
-
-⭐ If you found this project useful, consider giving it a star!
