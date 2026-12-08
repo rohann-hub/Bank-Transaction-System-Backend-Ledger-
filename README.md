@@ -85,52 +85,28 @@ This project currently has no license file. Add a `LICENSE` if you intend to pub
 ---
 <div align="center">
 
-<br />
+### Connect With Me
 
-<!-- Terminal Typing Header (Dynamic SVG) -->
-<a href="https://github.com/rohann-hub/Bank-Transaction-System-Backend-Ledger-">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=24&duration=3000&pause=1000&color=00E5FF&center=true&vCenter=true&width=520&lines=BACKEND+LEDGER;ATOMIC+TRANSACTIONS+%7C+DOUBLE-ENTRY;IMMUTABLE+FINANCIAL+CORE" alt="Backend Ledger" />
+<a href="https://github.com/rohann-hub" target="_blank">
+  <img src="https://img.shields.io/badge/GitHub-0B0F19?style=for-the-badge&logo=github&logoColor=00E5FF" alt="GitHub" />
 </a>
-
-<p>
-  <sub><b>Engineered for transactional integrity, idempotency, and auditability.</b></sub>
-</p>
-
-<!-- Live Repository Telemetry Badges -->
-<p>
-  <a href="https://github.com/rohann-hub/Bank-Transaction-System-Backend-Ledger-/stargazers">
-    <img src="https://img.shields.io/github/stars/rohann-hub/Bank-Transaction-System-Backend-Ledger-?style=for-the-badge&logo=github&label=Star%20Repo&color=10B981&labelColor=0B0F19" alt="Stars" />
-  </a>
-  &nbsp;
-  <a href="https://github.com/rohann-hub/Bank-Transaction-System-Backend-Ledger-/network/members">
-    <img src="https://img.shields.io/github/forks/rohann-hub/Bank-Transaction-System-Backend-Ledger-?style=for-the-badge&logo=git&label=Fork&color=00E5FF&labelColor=0B0F19" alt="Forks" />
-  </a>
-  &nbsp;
-  <a href="https://github.com/rohann-hub/Bank-Transaction-System-Backend-Ledger-/issues">
-    <img src="https://img.shields.io/github/issues/rohann-hub/Bank-Transaction-System-Backend-Ledger-?style=for-the-badge&logo=github&label=Issues&color=1E293B&labelColor=0B0F19" alt="Issues" />
-  </a>
-</p>
+&nbsp;
+<a href="https://www.linkedin.com/in/rupjitshil" target="_blank">
+  <img src="https://img.shields.io/badge/LinkedIn-0B0F19?style=for-the-badge&logo=linkedin&logoColor=00E5FF" alt="LinkedIn" />
+</a>
 
 <br />
 
 ---
 
-### Architected & Maintained By
+###  LedgerFlow
 
-<a href="https://github.com/rohann-hub" target="_blank">
-  <img src="https://img.shields.io/badge/GitHub-@rohann--hub-0B0F19?style=for-the-badge&logo=github&logoColor=00E5FF" alt="GitHub" />
-</a>
-&nbsp;
-<a href="https://www.linkedin.com/in/rupjitshil" target="_blank">
-  <img src="https://img.shields.io/badge/LinkedIn-Rupjit_Shil-0B0F19?style=for-the-badge&logo=linkedin&logoColor=00E5FF" alt="LinkedIn" />
-</a>
-&nbsp;
-<a href="https://rohanhub.netlify.app" target="_blank">
-  <img src="https://img.shields.io/badge/Portfolio-rohanhub.netlify.app-0B0F19?style=for-the-badge&logo=vercel&logoColor=10B981" alt="Portfolio" />
-</a>
+<sub>If you find this project useful, please consider giving it a ⭐ on GitHub!</sub>
 
 <br />
 
-<sub>If this architecture helped you, drop a <b>Star</b> to support open-source fintech engineering.</sub>
+<a href="https://github.com/rohann-hub/Bank-Transaction-System-Backend-Ledger-">
+  <img src="https://img.shields.io/github/stars/rohann-hub/Bank-Transaction-System-Backend-Ledger-?style=for-the-badge&logo=github&label=Star%20Repository&color=10B981&labelColor=0B0F19" alt="GitHub Stars" />
+</a>
 
 </div>
