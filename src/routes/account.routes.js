@@ -28,6 +28,10 @@ router.get("/", authMiddleware.authMiddleware, accountController.getUserAccounts
 
 router.get("/balance/:accountID", authMiddleware.authMiddleware, accountController.getAccountBalanceController )
 
-
+/**
+ * - DELETE /api/accounts/:accountID
+ * - Delete or close an account after password & zero-balance verification
+ */
+router.delete("/:accountID", authMiddleware.authMiddleware, accountController.deleteAccountController)
 
 module.exports = router

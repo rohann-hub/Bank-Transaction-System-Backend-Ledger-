@@ -1,48 +1,50 @@
-const mongoose = require("mongoose")
+const { pool } = require("../config/db");
 
-const transactionSchema = new mongoose.Schema({
+function mapTransaction(row) {
+  if (!row) return null;
+  return {
+    _id: row.id,
+    fromAccount: row.from_account,
+    toAccount: row.to_account,
+    status: row.status,
+    amount: Number(row.amount),
+    idempotencyKey: row.idempotency_key,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
 
-    fromAccount: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "account",
-        required: [ true, "Trnasaction must be associated with  a from account" ],
-        index: true
-    },
-    toAccount: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "account",
-        required: [ true, "Trnasaction must be associated with  a to account" ],
-        index: true
-    },
-    status: {
-        type: String,
-        enum: {
-            values: [ "PENDING", "COMPLETED", "FAILED", "REVERSED" ],
-            message: "Status can be PENDING, COMPLETED, FAILED or REVERSED",
-        },
-        default: "PENDING"
-    },
-    amount: {
-        type: Number,
-        required: [ true, "Amount is required for creating a transaction" ],
-        min: [0, "Transaction amount cannot be negative"]
-    },
+async function findByIdempotencyKey(idempotencyKey) {
+  const { rows } = await pool.query(
+    "SELECT * FROM transactions WHERE idempotency_key = $1 LIMIT 1",
+    [idempotencyKey]
+  );
+  return mapTransaction(rows[0]);
+}
 
-    // same transaction ko 2 bar krne se rokta hai idempotency key (it always  genrate from client side)
-    idempotencyKey: {
-        type: String,
-        required: [ true, "Idempotency Key is required for creating a transaction" ],
-        index: true,
-        unique: true
+async function create({ fromAccount, toAccount, amount, idempotencyKey, status = "PENDING" }, client = pool) {
+  const { rows } = await client.query(
+    `INSERT INTO transactions (from_account, to_account, amount, idempotency_key, status)
+     VALUES ($1, $2, $3, $4, $5)
+     RETURNING *`,
+    [fromAccount, toAccount, amount, idempotencyKey, status]
+  );
+  return mapTransaction(rows[0]);
+}
 
-    }
+async function updateStatus(id, status, client = pool) {
+  const { rows } = await client.query(
+    `UPDATE transactions
+     SET status = $2, updated_at = NOW()
+     WHERE id = $1
+     RETURNING *`,
+    [id, status]
+  );
+  return mapTransaction(rows[0]);
+}
 
-
-},{
-    timestamps: true
-})
-
-
-const transactionModel = mongoose.model("transaction", transactionSchema)
-
-module.exports = transactionModel
+module.exports = {
+  findByIdempotencyKey,
+  create,
+  updateStatus,
+};

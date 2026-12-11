@@ -1,4 +1,5 @@
 const express = require("express")
+const path = require("path")
 const cookieParser = require("cookie-parser")
 
 
@@ -9,6 +10,7 @@ const app = express()
 
 app.use(express.json())
 app.use(cookieParser())
+app.use(express.static(path.join(__dirname, "..", "public")))
 
 /**
  * - Routes required
@@ -22,8 +24,8 @@ const transactionRoutes = require("./routes/transaction.routes")
  * - User Routers
  */
 
-// dummi api
-app.get("/", (req, res) => {
+// Health check endpoint (moved from "/" so static frontend is served at root)
+app.get("/health", (req, res) => {
     res.send("Ledger Service is Up and Running")
 
 })
