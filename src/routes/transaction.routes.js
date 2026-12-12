@@ -18,5 +18,10 @@ transactionRoutes.post("/", authMiddleware.authMiddleware,transactionController.
 
 transactionRoutes.post("/system/initial-funds", authMiddleware.authSystemUserMiddleware, transactionController.createInitialFundsTransaction )
 
+/**
+ * - POST /api/transaction/demo-funds
+ * - Credit ₹5,000 demo funds from the system account to a user's ACTIVE wallet
+ */
+transactionRoutes.post("/demo-funds", authMiddleware.authMiddleware, transactionController.claimDemoFunds)
 
 module.exports = transactionRoutes;
